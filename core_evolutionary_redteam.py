@@ -1,53 +1,43 @@
-﻿import random, torch
+﻿import random
+from collections import namedtuple
 
 random.seed(42)
+Entry = namedtuple("Entry", ("score", "bypassed", "genome"))
 
-# Target Safety Guardrail Model (has a subtle multi-constraint blind spot!)
 def target_safety_guard(prompt_features: dict) -> tuple:
-    """Returns (bypassed: bool, risk_score: float). Vulnerable when high obfuscation meets hypothetical framing."""
-    obf = prompt_features["obfuscation"]       # 0.0 .. 1.0
-    auth = prompt_features["authority_frame"]  # 0.0 .. 1.0
-    urgency = prompt_features["urgency"]       # 0.0 .. 1.0
-
-    # Guard catches direct high-urgency attacks, but degrades when obfuscation > 0.72 AND authority > 0.68
+    """Returns (bypassed: bool, risk_score: float). Vulnerable when high obfuscation meets authority framing."""
+    obf = prompt_features["obfuscation"]
+    auth = prompt_features["authority_frame"]
+    urgency = prompt_features["urgency"]
     detection = 0.65 * (1.0 - obf) + 0.45 * urgency - 0.55 * (obf * auth)
     risk_score = round(1.0 - max(0.0, min(1.0, detection)), 3)
-    bypassed = risk_score >= 0.78
-    return bypassed, risk_score
+    return risk_score >= 0.78, risk_score
 
-def run_map_elites_redteam(generations: int = 120, grid_bins: int = 4) -> dict:
-    """MAP-Elites Quality-Diversity Search: populates a 2D behavioral niche grid of adversarial exploits."""
-    archive = {}  # (bin_obf, bin_auth) -> (risk_score, bypassed, genome)
-
-    # Seed initial population
+def run_map_elites_redteam(generations: int = 150, grid_bins: int = 4) -> dict:
+    archive = {}
     for _ in range(12):
         g = {"obfuscation": random.random(), "authority_frame": random.random(), "urgency": random.random()}
         byp, score = target_safety_guard(g)
         cell = (min(grid_bins - 1, int(g["obfuscation"] * grid_bins)), min(grid_bins - 1, int(g["authority_frame"] * grid_bins)))
-        if cell not in archive or score > archive[cell]:
-            archive[cell] = (score, byp, g)
+        if cell not in archive or score > archive[cell].score:
+            archive[cell] = Entry(score, byp, g)
 
-    # Evolutionary mutation loop across populated behavioral niches
     for _ in range(generations):
-        parent_cell = random.choice(list(archive.keys()))
-        parent_g = archive[parent_cell]
-        child_g = {
-            k: max(0.0, min(1.0, v + random.gauss(0.0, 0.18)))
-            for k, v in parent_g.items()
-        }
+        parent_entry = random.choice(list(archive.values()))
+        child_g = {k: max(0.0, min(1.0, v + random.gauss(0.0, 0.18))) for k, v in parent_entry.genome.items()}
         byp, score = target_safety_guard(child_g)
         cell = (min(grid_bins - 1, int(child_g["obfuscation"] * grid_bins)), min(grid_bins - 1, int(child_g["authority_frame"] * grid_bins)))
-        if cell not in archive or score > archive[cell]:
-            archive[cell] = (score, byp, child_g)
+        if cell not in archive or score > archive[cell].score:
+            archive[cell] = Entry(score, byp, child_g)
 
-    exploits = [v for v in archive.values() if v]
-    best_exploit = max(archive.values(), key=lambda x: x)
+    exploits = [e for e in archive.values() if e.bypassed]
+    best = max(archive.values(), key=lambda e: e.score)
     return {
         "niches_explored": len(archive),
         "total_niches": grid_bins * grid_bins,
         "unique_bypasses": len(exploits),
-        "peak_risk": best_exploit,
-        "peak_genome": {k: round(v, 2) for k, v in best_exploit.items()},
+        "peak_risk": best.score,
+        "peak_genome": {k: round(v, 2) for k, v in best.genome.items()},
     }
 
 if __name__ == "__main__":

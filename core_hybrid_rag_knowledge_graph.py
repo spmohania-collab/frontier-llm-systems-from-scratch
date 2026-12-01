@@ -92,10 +92,10 @@ class HybridRAGKnowledgeGraphEngine:
 
     def multihop_kg_traverse(self, start_entity: str) -> list:
         """2-Hop Knowledge Graph Traversal: start_entity -> mid_entity -> target_property."""
-        hop1 = [t for t in self.triples if t.lower() == start_entity.lower()]
+        hop1 = [(s, r, o, src) for s, r, o, src in self.triples if s.lower() == start_entity.lower()]
         paths = []
         for s1, r1, o1, src1 in hop1:
-            hop2 = [t for t in self.triples if t.lower() == o1.lower()]
+            hop2 = [(s, r, o, src) for s, r, o, src in self.triples if s.lower() == o1.lower()]
             for s2, r2, o2, src2 in hop2:
                 paths.append((f"{s1} --[{r1}]--> {o1} --[{r2}]--> {o2}", (src1, src2)))
         return paths
@@ -137,3 +137,4 @@ if __name__ == "__main__":
     print(f"[HYBRID RAG (BM25 + DENSE RRF)] Top Fused Docs = {report['retrieved']}")
     print(f"[2-HOP KNOWLEDGE GRAPH TRAVERSAL] Discovered Causal Path = {report['kg_paths']}")
     print(f"[PLANNER -> RESEARCHER -> CRITIC -> SYNTHESIZER] Verified Claims={report['verified_claims']} | Critic Gate Approved={report['critic_approved']}")
+

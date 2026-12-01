@@ -1,8 +1,8 @@
 ﻿# Frontier LLM Architectures, Distributed GPU Systems & RLVR From Scratch
 
-Clean-room, zero-wrapper PyTorch, Triton, and formal verification implementations spanning the complete bottom-to-top frontier AI stack—from GPU SRAM block-tiling, OpenAI Triton kernels, and 4D Parallelism (ZeRO-3, Tensor, 1F1B Pipeline, Ring Sequence) up to DeepSeek MLA/MoE/MTP, Mamba Selective SSM, Test-Time Training (TTT), Tree Speculative Decoding, DPO/Multi-Turn RLVR, Step-Level PRM Search, MAP-Elites Red-Teaming, Darwin-Godel Recursive Agent Evolution, Sparse Autoencoders, and Z3 Theorem Proving.
+Clean-room, zero-wrapper PyTorch, Triton, and formal verification implementations spanning the complete bottom-to-top frontier AI stack—from GPU SRAM block-tiling, OpenAI Triton kernels, and 4D Parallelism (ZeRO-3, Tensor, 1F1B Pipeline, Ring Sequence) up to DeepSeek MLA/MoE/MTP, Mamba Selective SSM, Test-Time Training (TTT), Tree Speculative Decoding, DPO/Multi-Turn RLVR, Step-Level PRM Search, MAP-Elites Red-Teaming, Darwin-Godel Recursive Agent Evolution, Sparse Autoencoders, and Z3 Theorem Proving. Also includes vLLM-style PagedAttention KV-cache paging with Copy-on-Write prefix sharing, Neural World Models with CEM Model Predictive Control, and Constitutional AI (RLAIF) self-critique with DPO alignment.
 
-## Complete 20-Module Frontier Stack
+## Complete 24-Module Frontier Stack
 
 ### 1. GPU Hardware Kernels, Quantization & 4D Distributed Parallelism
 
@@ -14,6 +14,7 @@ Clean-room, zero-wrapper PyTorch, Triton, and formal verification implementation
 | `core_zero3_sharding.py` | FSDP / ZeRO-3 Parameter, Gradient & Adam State Sharding | **2.0x** per-rank VRAM cut (`8.94e-8` bit-exact parity) |
 | `core_pipeline_parallel_1f1b.py` | 3D Parallelism `1F1B` Micro-Batch Pipeline Scheduler | **2.0x** peak activation VRAM cut (`5.24e-10` grad parity) |
 | `core_ring_attention.py` | Ring Attention Sequence Parallelism (`4` GPU Ring Hops) | **4x** context length scaling (`2.38e-7` online softmax parity) |
+| `core_vllm_paged_attention.py` | vLLM-Style PagedAttention KV-Cache with Block Tables & Copy-on-Write Prefix Sharing | Non-contiguous physical GPU blocks, near-zero VRAM prefix sharing |
 
 ### 2. Core Foundation Model & Continual Learning Architectures
 
@@ -26,6 +27,7 @@ Clean-room, zero-wrapper PyTorch, Triton, and formal verification implementation
 | `core_mamba_selective_ssm.py` | Mamba Selective State Space Model (`ZOH` Discretization) | **O(N)** linear scan, **32x** smaller `O(1)` state memory |
 | `core_test_time_training.py` | Test-Time Training (`TTT`) Online Fast-Weight Adaptation | Online inner-loop SGD adaptation in constant `O(D^2)` state |
 | `core_nano_deepseek_pretrain.py` | End-to-End Mini-DeepSeek LM (`Warmup + Cosine LR` + `Grad Clip`) | Loss converged `43.15 -> 0.0329` with coherent generation |
+| `core_world_model_mpc.py` | Neural World Model + Cross-Entropy Method (`CEM`) Model Predictive Control | Planned actions entirely inside learned latent imagination |
 
 ### 3. Post-Training (`RLVR` / `DPO`), Test-Time Search & Safety
 
@@ -39,6 +41,7 @@ Clean-room, zero-wrapper PyTorch, Triton, and formal verification implementation
 | `core_recursive_agent_evolution.py` | Darwin-Godel Recursive Agent Self-Mutation Ratchet | Evolved solver accuracy **26.0% -> 100.0%** with zero regression |
 | `frontier_z3_prover.py` | Symbolic SMT Theorem Proving (`Microsoft Z3`) | Algebraically proved invariants (`unsat` counterexample) |
 | `frontier_sae_interpretability.py` | Sparse Autoencoder (`L1` Dictionary Feature Disentanglement) | Recovered 6 superposed concepts (`Cosine Sim > 0.95`) |
+| `core_constitutional_rlaif.py` | Constitutional AI (`RLAIF`) Self-Critique, Revision & DPO Alignment | 3/3 constitutional violations eliminated, safe policy preferred |
 
 ## Quickstart
 ```bash

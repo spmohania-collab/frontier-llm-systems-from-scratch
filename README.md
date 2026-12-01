@@ -1,4 +1,6 @@
-﻿# Frontier LLM Architectures, Distributed GPU Systems & RLVR From Scratch
+﻿[![Verify All 26 Frontier Implementations](https://github.com)](https://github.com)
+
+# Frontier LLM Architectures, Distributed GPU Systems & RLVR From Scratch
 
 Clean-room, zero-wrapper PyTorch, Triton, and formal verification implementations spanning the complete bottom-to-top frontier AI stack—from GPU SRAM block-tiling, OpenAI Triton kernels, and 4D Parallelism (ZeRO-3, Tensor, 1F1B Pipeline, Ring Sequence) up to DeepSeek MLA/MoE/MTP, Mamba Selective SSM, Test-Time Training (TTT), Tree Speculative Decoding, DPO/Multi-Turn RLVR, Step-Level PRM Search, MAP-Elites Red-Teaming, Darwin-Godel Recursive Agent Evolution, Sparse Autoencoders, and Z3 Theorem Proving. Also includes vLLM-style PagedAttention KV-cache paging with Copy-on-Write prefix sharing, Neural World Models with CEM Model Predictive Control, and Constitutional AI (RLAIF) self-critique with DPO alignment.
 
@@ -48,3 +50,4 @@ Clean-room, zero-wrapper PyTorch, Triton, and formal verification implementation
 pip install torch z3-solver
 python core_nano_deepseek_pretrain.py
 ```
+

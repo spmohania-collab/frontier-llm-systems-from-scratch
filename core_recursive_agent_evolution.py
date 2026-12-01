@@ -2,13 +2,8 @@
 
 random.seed(42)
 
-# Deterministic 50-Task Benchmark Suite (edge cases: negatives, zeros, huge numbers, floating-point rounding)
 def generate_benchmark_suite(n: int = 50) -> list:
-    suite = []
-    for i in range(n):
-        kind = i % 4  # 0: standard, 1: negative, 2: zero_div, 3: float_precision
-        suite.append((i, kind))
-    return suite
+    return [(i, i % 4) for i in range(n)]
 
 class EvolvableSolverAgent:
     """Agent whose internal verification & repair genes mutate across generations."""
@@ -32,7 +27,6 @@ def evaluate_agent(agent: EvolvableSolverAgent, suite: list) -> float:
 
 if __name__ == "__main__":
     suite = generate_benchmark_suite(50)
-    # Generation 0: Naive baseline agent missing edge-case self-checks
     current_genes = {"check_negatives": False, "guard_zero_div": False, "round_decimals": False}
     best_agent = EvolvableSolverAgent(current_genes)
     best_score = evaluate_agent(best_agent, suite)
@@ -40,14 +34,12 @@ if __name__ == "__main__":
 
     gene_keys = tuple(current_genes.keys())
     for gen in range(1, 7):
-        # Propose self-mutation of one internal agent capability gene
         candidate_genes = dict(best_agent.genes)
         mutated_key = random.choice(gene_keys)
         candidate_genes[mutated_key] = not candidate_genes[mutated_key]
         candidate = EvolvableSolverAgent(candidate_genes)
         cand_score = evaluate_agent(candidate, suite)
 
-        # Strict Ratchet Gate: Accept self-modification ONLY if deterministic benchmark strictly improves!
         if cand_score > best_score:
             best_agent = candidate
             best_score = cand_score

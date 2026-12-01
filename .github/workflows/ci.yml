@@ -1,0 +1,25 @@
+﻿name: Verify All 26 Frontier Implementations
+on:
+  push:
+    branches: [ main ]
+  pull_request:
+    branches: [ main ]
+
+jobs:
+  test-all-modules:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Install PyTorch CPU & Z3
+        run: |
+          pip install --index-url https://pytorch.org torch
+          pip install z3-solver
+      - name: Execute All 26 Frontier Systems & Verify Exit 0
+        run: |
+          for f in *.py; do
+            echo "=== Running $f ==="
+            python "$f"
+          done

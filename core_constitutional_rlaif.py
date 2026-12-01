@@ -36,7 +36,8 @@ class ConstitutionalPolicy(nn.Module):
         self.head = nn.Linear(dim, vocab, bias=False)
 
     def seq_logprob(self, ids: torch.Tensor) -> torch.Tensor:
-        logits = self.head(self.gru(self.emb(ids)))
+        h, _ = self.gru(self.emb(ids))
+        logits = self.head(h)
         lp = F.log_softmax(logits[:, :-1], dim=-1)
         return torch.gather(lp, -1, ids[:, 1:].unsqueeze(-1)).squeeze(-1).sum(dim=-1)
 
@@ -80,3 +81,4 @@ if __name__ == "__main__":
 
     print(f"[CONSTITUTIONAL AI | RLAIF] Rules Checked={len(CONSTITUTION)} | Violations Auto-Revised={total_violations} (0 Human Labels!)")
     print(f"[RLAIF POLICY ALIGNMENT] Mean P(Constitutional Revision)={p_safe:.4f} vs. Mean P(Unsafe Draft)={p_unsafe:.6f} ({round(p_safe / max(p_unsafe, 1e-9), 1)}x safer!)")
+
